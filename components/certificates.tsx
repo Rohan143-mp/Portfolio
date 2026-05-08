@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Award, ChevronLeft, ChevronRight } from "lucide-react"
 
 interface Certificate {
@@ -11,6 +11,7 @@ interface Certificate {
   type: "hackathon" | "training" | "competition" | "certification"
   image: string
   description: string
+  pdf?: string
 }
 
 const certificates: Certificate[] = [
@@ -21,6 +22,7 @@ const certificates: Certificate[] = [
     year: "2025",
     type: "hackathon",
     image: "./pixel-palettes-hackathon-certificate.jpg",
+    pdf: "/certificates/pixel-palettes.pdf",
     description:
       "Finalist in prestigious Pixel Palettes Hackathon showcasing innovative solutions and technical excellence in competitive programming.",
   },
@@ -51,6 +53,7 @@ const certificates: Certificate[] = [
     year: "2025",
     type: "hackathon",
     image: "./tsec-codestorm-hackathon-certificate.jpg",
+    pdf: "/certificates/tsec.pdf",
     description:
       "Finalist recognition at TSEC CodeStorm showcasing excellence in coding and innovative solution development.",
   },
@@ -88,17 +91,56 @@ const certificates: Certificate[] = [
 
 export default function Certificates() {
   const [selectedCert, setSelectedCert] = useState<Certificate | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const scrollIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const scroll = (direction: "left" | "right") => {
-    if (scrollContainerRef.current) {
-      const scrollAmount = 400
-      scrollContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      })
+  const startAutoScroll = (direction: "left" | "right") => {
+    stopAutoScroll()
+    const scrollStep = direction === "left" ? -5 : 5
+    scrollIntervalRef.current = setInterval(() => {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollLeft += scrollStep
+      }
+    }, 10)
+  }
+
+  const stopAutoScroll = () => {
+    if (scrollIntervalRef.current) {
+      clearInterval(scrollIntervalRef.current)
+      scrollIntervalRef.current = null
     }
   }
+
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (!container) return
+
+    const updateActiveIndex = () => {
+      const children = Array.from(container.children) as HTMLElement[]
+      const containerRect = container.getBoundingClientRect()
+      const containerCenter = containerRect.left + containerRect.width / 2
+
+      let closestIndex = 0
+      let closestDistance = Infinity
+
+      children.forEach((child, index) => {
+        const childRect = child.getBoundingClientRect()
+        const childCenter = childRect.left + childRect.width / 2
+        const distance = Math.abs(containerCenter - childCenter)
+        if (distance < closestDistance) {
+          closestDistance = distance
+          closestIndex = index
+        }
+      })
+
+      setActiveIndex(closestIndex)
+    }
+
+    updateActiveIndex()
+    container.addEventListener("scroll", updateActiveIndex)
+    return () => container.removeEventListener("scroll", updateActiveIndex)
+  }, [])
 
   return (
     <section id="certificates" className="relative w-full py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 bg-background">
@@ -114,55 +156,78 @@ export default function Certificates() {
           </p>
         </div>
 
-        <div className="relative group">
+        <div className="relative group px-8">
           {/* Scroll Container */}
           <div
             ref={scrollContainerRef}
-            className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 snap-x snap-mandatory scroll-smooth hide-scrollbar"
-            style={{ scrollBehavior: "smooth" }}
+            className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 hide-scrollbar"
           >
-            {certificates.map((cert) => (
-              <div
-                key={cert.id}
-                onClick={() => setSelectedCert(cert)}
-                className="flex-shrink-0 w-[85vw] sm:w-96 md:w-[28rem] group/cert cursor-pointer snap-center transition-all duration-500 hover:scale-125 hover:z-10 group-hover:scale-90 group-hover/cert:scale-125"
-              >
-                <div className="relative rounded-3xl overflow-hidden bg-card border border-border transition-all duration-500 h-80 hover:border-accent/50 hover:shadow-2xl hover:shadow-accent/20">
-                  {/* Full Image Container */}
-                  <div className="relative h-full w-full overflow-hidden">
-                    <img
-                      src={cert.image || "/placeholder.svg"}
-                      alt={cert.title}
-                      className="w-full h-full object-cover transition-transform duration-700 rounded-3xl"
-                    />
-                  </div>
+            {certificates.map((cert, index) => {
+              const isActive = index === activeIndex
+              const Wrapper: any = cert.pdf ? "a" : "div"
+              const wrapperProps = cert.pdf
+                ? {
+                    href: cert.pdf,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  }
+                : {
+                    onClick: () => setSelectedCert(cert),
+                  }
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-accent via-purple-600/80 to-transparent opacity-0 group-hover/cert:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-6 text-center">
-                    {/* Radiant glow background effect */}
-                    <div className="absolute inset-0 bg-gradient-radial from-purple-500/60 via-accent/40 to-transparent blur-xl" />
+              return (
+                <Wrapper
+                  key={cert.id}
+                  {...wrapperProps}
+                  className={`flex-shrink-0 w-[85vw] sm:w-96 md:w-[28rem] cursor-pointer transition-all duration-500 hover:z-10 ${isActive ? "scale-105 z-10" : "hover:scale-105"}`}
+                >
+                  <div className={`relative rounded-3xl overflow-hidden bg-card border transition-all duration-500 h-80 ${isActive ? "border-accent/50 shadow-2xl shadow-accent/20" : "border-border hover:border-accent/50 hover:shadow-2xl hover:shadow-accent/20"}`}>
+                    {/* Full Image Container */}
+                    <div className="relative h-full w-full overflow-hidden">
+                      <img
+                        src={cert.image || "/placeholder.svg"}
+                        alt={cert.title}
+                        className={`w-full h-full object-cover transition-transform duration-700 ${isActive ? "scale-110" : ""}`}
+                      />
+                    </div>
 
-                    {/* Content */}
-                    <div className="relative z-10 text-white space-y-3 animate-fade-in-up">
-                      <Award className="mx-auto mb-3" size={40} />
-                      <h3 className="text-xl font-bold mb-2">{cert.title}</h3>
-                      <p className="text-sm text-white/90 mb-2">{cert.organizer}</p>
-                      <p className="text-lg font-bold text-white/95">{cert.year}</p>
-                      <p className="text-xs text-white/70 mt-3">Click to view details</p>
+                    {/* Default: Certificate Name overlay at bottom */}
+                    <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 sm:p-5 transition-opacity duration-500 ${isActive ? "opacity-0" : ""}`}>
+                      <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg">{cert.title}</h3>
+                    </div>
+
+                    {/* Hover / Active: Full details overlay */}
+                    <div className={`absolute inset-0 bg-gradient-to-t from-accent via-purple-600/80 to-accent/60 transition-all duration-500 flex flex-col items-center justify-center p-5 sm:p-6 text-center ${isActive ? "opacity-100" : "opacity-0 hover:opacity-100"}`}>
+                      {/* Radiant glow background effect */}
+                      <div className="absolute inset-0 bg-gradient-radial from-purple-500/60 via-accent/40 to-transparent blur-xl" />
+
+                      {/* Content */}
+                      <div className={`relative z-10 text-white space-y-3 transition-transform duration-500 ${isActive ? "translate-y-0" : "translate-y-4"}`}>
+                        <Award className="mx-auto mb-3" size={40} />
+                        <h3 className="text-lg sm:text-xl font-bold mb-2">{cert.title}</h3>
+                        <p className="text-xs sm:text-sm text-white/90 mb-2">{cert.organizer}</p>
+                        <p className="text-lg font-bold text-white/95">{cert.year}</p>
+                        <p className="text-xs text-white/70 mt-3">
+                          {cert.pdf ? "Click to open certificate (PDF)" : "Click to view details"}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </Wrapper>
+              )
+            })}
           </div>
 
           <button
-            onClick={() => scroll("left")}
+            onMouseEnter={() => startAutoScroll("left")}
+            onMouseLeave={stopAutoScroll}
             className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 p-2 rounded-full bg-accent/80 text-white hover:bg-accent transition-all opacity-0 group-hover:opacity-100"
           >
             <ChevronLeft size={24} />
           </button>
           <button
-            onClick={() => scroll("right")}
+            onMouseEnter={() => startAutoScroll("right")}
+            onMouseLeave={stopAutoScroll}
             className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 p-2 rounded-full bg-accent/80 text-white hover:bg-accent transition-all opacity-0 group-hover:opacity-100"
           >
             <ChevronRight size={24} />

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface Project {
@@ -151,17 +151,56 @@ const projects: Project[] = [
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const scrollIntervalRef = useRef<NodeJS.Timeout | null>(null)
 
-  const scroll = (direction: "left" | "right") => {
-    if (scrollContainerRef.current) {
-      const scrollAmount = 400
-      scrollContainerRef.current.scrollBy({
-        left: direction === "left" ? -scrollAmount : scrollAmount,
-        behavior: "smooth",
-      })
+  const startAutoScroll = (direction: "left" | "right") => {
+    stopAutoScroll()
+    const scrollStep = direction === "left" ? -5 : 5
+    scrollIntervalRef.current = setInterval(() => {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollLeft += scrollStep
+      }
+    }, 10)
+  }
+
+  const stopAutoScroll = () => {
+    if (scrollIntervalRef.current) {
+      clearInterval(scrollIntervalRef.current)
+      scrollIntervalRef.current = null
     }
   }
+
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (!container) return
+
+    const updateActiveIndex = () => {
+      const children = Array.from(container.children) as HTMLElement[]
+      const containerRect = container.getBoundingClientRect()
+      const containerCenter = containerRect.left + containerRect.width / 2
+
+      let closestIndex = 0
+      let closestDistance = Infinity
+
+      children.forEach((child, index) => {
+        const childRect = child.getBoundingClientRect()
+        const childCenter = childRect.left + childRect.width / 2
+        const distance = Math.abs(containerCenter - childCenter)
+        if (distance < closestDistance) {
+          closestDistance = distance
+          closestIndex = index
+        }
+      })
+
+      setActiveIndex(closestIndex)
+    }
+
+    updateActiveIndex()
+    container.addEventListener("scroll", updateActiveIndex)
+    return () => container.removeEventListener("scroll", updateActiveIndex)
+  }, [])
 
   const handleProjectClick = (project: Project) => {
     if (project.link) {
@@ -187,67 +226,77 @@ export default function Projects() {
           </p>
         </div>
 
-        <div className="relative group">
+        <div className="relative group px-8">
           {/* Scroll Container */}
           <div
             ref={scrollContainerRef}
-            className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 snap-x snap-mandatory scroll-smooth hide-scrollbar"
-            style={{ scrollBehavior: "smooth" }}
+            className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 hide-scrollbar"
           >
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                onClick={() => handleProjectClick(project)}
-                className="flex-shrink-0 w-[85vw] sm:w-96 md:w-[28rem] group/card cursor-pointer snap-center transition-all duration-500 hover:scale-125 hover:z-10 group-hover:scale-90 group-hover/card:scale-125"
-              >
-                <div className="relative rounded-3xl overflow-hidden bg-card border border-border transition-all duration-500 h-80 hover:border-accent/50 hover:shadow-2xl hover:shadow-primary/20">
-                  {/* Full Image Container */}
-                  <div className="relative h-full w-full overflow-hidden">
-                    <img
-                      src={project.image || "/placeholder.svg"}
-                      alt={project.title}
-                      className="w-full h-full object-cover transition-transform duration-700 rounded-3xl"
-                    />
-                  </div>
+            {projects.map((project, index) => {
+              const isActive = index === activeIndex
+              return (
+                <div
+                  key={project.id}
+                  onClick={() => handleProjectClick(project)}
+                  className={`flex-shrink-0 w-[85vw] sm:w-96 md:w-[28rem] cursor-pointer transition-all duration-500 hover:z-10 ${isActive ? "scale-105 z-10" : "hover:scale-105"}`}
+                >
+                  <div className={`relative rounded-3xl overflow-hidden bg-card border transition-all duration-500 h-80 ${isActive ? "border-accent/50 shadow-2xl shadow-primary/20" : "border-border hover:border-accent/50 hover:shadow-2xl hover:shadow-primary/20"}`}>
+                    {/* Full Image Container */}
+                    <div className="relative h-full w-full overflow-hidden">
+                      <img
+                        src={project.image || "/placeholder.svg"}
+                        alt={project.title}
+                        className={`w-full h-full object-cover transition-transform duration-700 ${isActive ? "scale-110" : ""}`}
+                      />
+                    </div>
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary via-accent/80 to-transparent opacity-0 group-hover/card:opacity-100 transition-all duration-500 flex flex-col items-center justify-center p-6 text-center">
-                    {/* Radiant glow background effect */}
-                    <div className="absolute inset-0 bg-gradient-radial from-accent/60 via-primary/40 to-transparent blur-xl" />
+                    {/* Default: Project Name overlay at bottom */}
+                    <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 sm:p-5 transition-opacity duration-500 ${isActive ? "opacity-0" : ""}`}>
+                      <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg">{project.title}</h3>
+                    </div>
 
-                    {/* Content */}
-                    <div className="relative z-10 text-white space-y-3 animate-fade-in-up">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{project.category}</p>
-                      <h3 className="text-2xl font-bold mb-2">{project.title}</h3>
-                      <p className="text-sm text-white/90 mb-4 line-clamp-3">{project.description}</p>
+                    {/* Hover / Active: Full details overlay */}
+                    <div className={`absolute inset-0 bg-gradient-to-t from-primary via-accent/80 to-primary/60 transition-all duration-500 flex flex-col items-center justify-center p-5 sm:p-6 text-center ${isActive ? "opacity-100" : "opacity-0 hover:opacity-100"}`}>
+                      {/* Radiant glow background effect */}
+                      <div className="absolute inset-0 bg-gradient-radial from-accent/60 via-primary/40 to-transparent blur-xl" />
 
-                      {/* Tech badges */}
-                      <div className="flex flex-wrap gap-2 justify-center items-center max-w-full">
-                        {project.technologies.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-medium whitespace-nowrap"
-                          >
-                            {tech}
-                          </span>
-                        ))}
+                      {/* Content */}
+                      <div className={`relative z-10 text-white space-y-3 transition-transform duration-500 ${isActive ? "translate-y-0" : "translate-y-4"}`}>
+                        <p className="text-xs font-semibold uppercase tracking-wider text-white/80">{project.category}</p>
+                        <h3 className="text-xl sm:text-2xl font-bold mb-2">{project.title}</h3>
+                        <p className="text-xs sm:text-sm text-white/90 mb-4 line-clamp-3">{project.description}</p>
+
+                        {/* Tech badges */}
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center items-center max-w-full">
+                          {project.technologies.map((tech) => (
+                            <span
+                              key={tech}
+                              className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-medium whitespace-nowrap"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+
+                        <p className="text-xs text-white/70 mt-2">Click to view project</p>
                       </div>
-
-                      <p className="text-xs text-white/70 mt-2">Click to view project</p>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           <button
-            onClick={() => scroll("left")}
+            onMouseEnter={() => startAutoScroll("left")}
+            onMouseLeave={stopAutoScroll}
             className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-20 p-2 rounded-full bg-primary/80 text-white hover:bg-primary transition-all opacity-0 group-hover:opacity-100"
           >
             <ChevronLeft size={24} />
           </button>
           <button
-            onClick={() => scroll("right")}
+            onMouseEnter={() => startAutoScroll("right")}
+            onMouseLeave={stopAutoScroll}
             className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-20 p-2 rounded-full bg-primary/80 text-white hover:bg-primary transition-all opacity-0 group-hover:opacity-100"
           >
             <ChevronRight size={24} />
