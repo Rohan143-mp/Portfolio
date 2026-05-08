@@ -75,13 +75,6 @@ const skills: Skill[] = [
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
   },
   {
-    name: "TypeScript",
-    icon: "📘",
-    color: "#3178C6",
-    level: 66,
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg",
-  },
-  {
     name: "MongoDB",
     icon: "🍃",
     color: "#13AA52",
@@ -96,32 +89,11 @@ const skills: Skill[] = [
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg",
   },
   {
-    name: "C",
-    icon: "©️",
-    color: "#A8B9CC",
-    level: 88,
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/c/c-original.svg",
-  },
-  {
     name: "VB.NET",
     icon: "🔷",
     color: "#5C2D91",
     level: 80,
     logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/dot-net/dot-net-original.svg",
-  },
-  {
-    name: "Express.js",
-    icon: "🚂",
-    color: "#000000",
-    level: 75,
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/express/express-original.svg",
-  },
-  {
-    name: "Bootstrap",
-    icon: "🅱️",
-    color: "#7952B3",
-    level: 60,
-    logo: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/bootstrap/bootstrap-original.svg",
   },
 ]
 
@@ -336,7 +308,7 @@ export default function Skills() {
           <div className="bg-card border border-border rounded-2xl p-8 hover:border-accent/30 transition-colors">
             <h3 className="text-2xl font-bold text-foreground mb-4">Programming Languages</h3>
             <div className="space-y-3">
-              {["Python", "Java", "JavaScript", "TypeScript", "SQL", "PHP", "C", "VB.NET"].map((lang) => (
+              {["Python", "Java", "JavaScript", "SQL", "PHP", "VB.NET"].map((lang) => (
                 <div key={lang} className="flex items-center justify-between">
                   <span className="text-foreground/70">{lang}</span>
                   <div className="w-32 h-2 bg-border rounded-full overflow-hidden">
@@ -360,8 +332,6 @@ export default function Skills() {
                 "Desktop Apps",
                 "DevOps",
                 "Data Analysis",
-                "Express.js",
-                "Bootstrap",
               ].map((spec) => (
                 <span
                   key={spec}
