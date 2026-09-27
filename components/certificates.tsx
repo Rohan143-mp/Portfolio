@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
-import { Award, ChevronLeft, ChevronRight } from "lucide-react"
+import { Award, ChevronLeft, ChevronRight, X } from "lucide-react"
 
 interface Certificate {
   id: number
@@ -9,7 +9,6 @@ interface Certificate {
   organizer: string
   year: string
   type: "hackathon" | "training" | "competition" | "certification"
-  image: string
   description: string
   pdf?: string
 }
@@ -21,7 +20,6 @@ const certificates: Certificate[] = [
     organizer: "Manipal University, Jaipur",
     year: "2025",
     type: "hackathon",
-    image: "./pixel-palettes-hackathon-certificate.jpg",
     pdf: "/certificates/pixel-palettes.pdf",
     description:
       "Finalist in prestigious Pixel Palettes Hackathon showcasing innovative solutions and technical excellence in competitive programming.",
@@ -32,7 +30,6 @@ const certificates: Certificate[] = [
     organizer: "Lokmanya Tilak College of Engineering",
     year: "2025",
     type: "hackathon",
-    image: "./codebyte-hackathon-certificate.jpg",
     description:
       "Finalist award for outstanding performance in CodeByte Hackathon competition with innovative problem-solving approach.",
   },
@@ -42,7 +39,6 @@ const certificates: Certificate[] = [
     organizer: "DIT University, Dehradun",
     year: "2025",
     type: "hackathon",
-    image: "./code-storm-hackathon-certificate.jpg",
     description:
       "Finalist achievement in Code Storm Hackathon demonstrating advanced problem-solving abilities and technical skills.",
   },
@@ -52,7 +48,6 @@ const certificates: Certificate[] = [
     organizer: "Thadomal Shahani Engineering College, Mumbai",
     year: "2025",
     type: "hackathon",
-    image: "./tsec-codestorm-hackathon-certificate.jpg",
     pdf: "/certificates/tsec.pdf",
     description:
       "Finalist recognition at TSEC CodeStorm showcasing excellence in coding and innovative solution development.",
@@ -63,7 +58,6 @@ const certificates: Certificate[] = [
     organizer: "Pillai HOC College of Engineering, Rasayani",
     year: "2023",
     type: "competition",
-    image: "./state-level-technical-quiz-certificate.jpg",
     description:
       "Participated in state-level technical quiz competition showcasing comprehensive technical knowledge and quick thinking.",
   },
@@ -73,7 +67,6 @@ const certificates: Certificate[] = [
     organizer: "RCF Ltd. (Govt. of India, Thal, Raigad)",
     year: "2023",
     type: "training",
-    image: "./industrial-training-certificate-it.jpg",
     description:
       "Completed 6-week IT trainee program at RCF (Rashtriya Chemicals & Fertilizers Ltd.) with hands-on technical experience.",
   },
@@ -83,7 +76,6 @@ const certificates: Certificate[] = [
     organizer: "Government Authorized",
     year: "2022",
     type: "certification",
-    image: "./ms-cit-certificate-information-technology.jpg",
     description:
       "Maharashtra State Certificate in Information Technology demonstrating comprehensive IT proficiency and knowledge.",
   },
@@ -145,7 +137,6 @@ export default function Certificates() {
   return (
     <section id="certificates" className="relative w-full py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8 bg-background">
       <div className="container mx-auto max-w-7xl">
-        {/* Header */}
         <div className="text-center mb-8 sm:mb-12 md:mb-16 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-center gap-3 mb-4">
             <Award className="text-accent w-7 h-7 sm:w-8 sm:h-8 md:w-[32px] md:h-[32px]" />
@@ -157,63 +148,28 @@ export default function Certificates() {
         </div>
 
         <div className="relative group px-8">
-          {/* Scroll Container */}
           <div
             ref={scrollContainerRef}
             className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 hide-scrollbar"
           >
             {certificates.map((cert, index) => {
               const isActive = index === activeIndex
-              const Wrapper: any = cert.pdf ? "a" : "div"
-              const wrapperProps = cert.pdf
-                ? {
-                    href: cert.pdf,
-                    target: "_blank",
-                    rel: "noopener noreferrer",
-                  }
-                : {
-                    onClick: () => setSelectedCert(cert),
-                  }
 
               return (
-                <Wrapper
+                <div
                   key={cert.id}
-                  {...wrapperProps}
+                  onClick={() => setSelectedCert(cert)}
                   className={`flex-shrink-0 w-[85vw] sm:w-96 md:w-[28rem] cursor-pointer transition-all duration-500 hover:z-10 ${isActive ? "scale-105 z-10" : "hover:scale-105"}`}
                 >
-                  <div className={`relative rounded-3xl overflow-hidden bg-card border transition-all duration-500 h-80 ${isActive ? "border-accent/50 shadow-2xl shadow-accent/20" : "border-border hover:border-accent/50 hover:shadow-2xl hover:shadow-accent/20"}`}>
-                    {/* Full Image Container */}
-                    <div className="relative h-full w-full overflow-hidden">
-                      <img
-                        src={cert.image || "/placeholder.svg"}
-                        alt={cert.title}
-                        className={`w-full h-full object-cover transition-transform duration-700 ${isActive ? "scale-110" : ""}`}
-                      />
-                    </div>
-
-                    {/* Default: Certificate Name overlay at bottom */}
-                    <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-4 sm:p-5 transition-opacity duration-500 ${isActive ? "opacity-0" : ""}`}>
-                      <h3 className="text-lg sm:text-xl font-bold text-white drop-shadow-lg">{cert.title}</h3>
-                    </div>
-
-                    {/* Hover / Active: Full details overlay */}
-                    <div className={`absolute inset-0 bg-gradient-to-t from-accent via-purple-600/80 to-accent/60 transition-all duration-500 flex flex-col items-center justify-center p-5 sm:p-6 text-center ${isActive ? "opacity-100" : "opacity-0 hover:opacity-100"}`}>
-                      {/* Radiant glow background effect */}
-                      <div className="absolute inset-0 bg-gradient-radial from-purple-500/60 via-accent/40 to-transparent blur-xl" />
-
-                      {/* Content */}
-                      <div className={`relative z-10 text-white space-y-3 transition-transform duration-500 ${isActive ? "translate-y-0" : "translate-y-4"}`}>
-                        <Award className="mx-auto mb-3" size={40} />
-                        <h3 className="text-lg sm:text-xl font-bold mb-2">{cert.title}</h3>
-                        <p className="text-xs sm:text-sm text-white/90 mb-2">{cert.organizer}</p>
-                        <p className="text-lg font-bold text-white/95">{cert.year}</p>
-                        <p className="text-xs text-white/70 mt-3">
-                          {cert.pdf ? "Click to open certificate (PDF)" : "Click to view details"}
-                        </p>
-                      </div>
+                  <div className={`relative rounded-3xl border transition-all duration-500 min-h-[220px] p-6 flex items-center justify-center text-center ${isActive ? "border-accent/50 bg-card shadow-2xl shadow-accent/20" : "border-border bg-card/80 hover:border-accent/50 hover:shadow-2xl hover:shadow-accent/20"}`}>
+                    <div className="space-y-3">
+                      <Award className="mx-auto text-accent" size={28} />
+                      <p className="text-xs font-semibold uppercase tracking-wider text-accent">{cert.type}</p>
+                      <h3 className="text-xl sm:text-2xl font-bold text-foreground">{cert.title}</h3>
+                      <p className="text-sm text-foreground/70">Click for details</p>
                     </div>
                   </div>
-                </Wrapper>
+                </div>
               )
             })}
           </div>
@@ -234,7 +190,6 @@ export default function Certificates() {
           </button>
         </div>
 
-        {/* Modal for Certificate Details */}
         {selectedCert && (
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
@@ -244,35 +199,39 @@ export default function Certificates() {
               className="w-full max-w-2xl bg-card border border-border rounded-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Certificate Image */}
-              <div className="relative h-96 bg-gradient-to-br from-primary/20 to-accent/20 overflow-hidden flex items-center justify-center p-8">
-                <img
-                  src={selectedCert.image || "/placeholder.svg"}
-                  alt={selectedCert.title}
-                  className="max-w-full max-h-full object-contain"
-                />
-              </div>
-
-              {/* Info */}
-              <div className="p-8 space-y-4">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
+              <div className="p-6 sm:p-8 space-y-6">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-accent">{selectedCert.type}</p>
                     <h3 className="text-2xl font-bold text-foreground mt-2">{selectedCert.title}</h3>
-                    <p className="text-accent text-sm font-semibold mt-2">{selectedCert.organizer}</p>
                   </div>
-                  <p className="text-2xl font-bold gradient-text">{selectedCert.year}</p>
+                  <button
+                    onClick={() => setSelectedCert(null)}
+                    className="rounded-full border border-border p-2 text-foreground/70 hover:bg-muted"
+                    aria-label="Close certificate details"
+                  >
+                    <X size={18} />
+                  </button>
                 </div>
 
-                <div className="border-t border-border pt-4">
-                  <p className="text-foreground/70">{selectedCert.description}</p>
+                <div className="border-t border-border pt-4 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-foreground/80">{selectedCert.organizer}</p>
+                    <p className="text-xl font-bold gradient-text">{selectedCert.year}</p>
+                  </div>
+                  <p className="text-foreground/75 leading-relaxed">{selectedCert.description}</p>
                 </div>
 
-                <button
-                  onClick={() => setSelectedCert(null)}
-                  className="w-full px-6 py-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/80 transition-colors font-semibold"
-                >
-                  Close
-                </button>
+                {selectedCert.pdf && (
+                  <a
+                    href={selectedCert.pdf}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center w-full px-5 py-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-medium"
+                  >
+                    View Certificate
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -286,9 +245,6 @@ export default function Certificates() {
         }
         .hide-scrollbar::-webkit-scrollbar {
           display: none;
-        }
-        .bg-gradient-radial {
-          background: radial-gradient(circle, var(--tw-gradient-stops));
         }
       `}</style>
     </section>
